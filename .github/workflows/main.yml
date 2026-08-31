@@ -3,8 +3,7 @@ name: Build English30 APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
@@ -14,7 +13,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Unzip English30
+        run: unzip English30_Normal.zip -d English30
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,15 +27,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build English30 APK
+      - name: Build APK
+        working-directory: English30/English30_Normal
         run: gradle assembleDebug
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk English30.apk
-
-      - name: Upload English30 APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: English30-APK
-          path: English30.apk
-          retention-days: 30
+          path: English30/English30_Normal/app/build/outputs/apk/debug/app-debug.apk
